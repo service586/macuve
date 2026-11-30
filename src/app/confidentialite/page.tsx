@@ -6,8 +6,8 @@ export const metadata: Metadata = {
   description: "Politique de confidentialité du site et de l'appli MaCuve.",
 };
 
-// Adresse de contact affichée : à régler dans Vercel avec CONTACT_EMAIL.
-const contactEmail = process.env.CONTACT_EMAIL;
+// Adresse de contact affichée (modifiable dans Vercel avec CONTACT_EMAIL).
+const contactEmail = process.env.CONTACT_EMAIL || "service@montransfert.me";
 
 // Page exigée par Google Play (l'appli utilise la position) : lien à donner dans la fiche de l'appli.
 export default function PrivacyPage() {

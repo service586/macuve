@@ -103,6 +103,6 @@ Pour brancher un autre prestataire : créer `src/lib/payments/<prestataire>.ts` 
 | `APP_URL` | avec `mypayga` : adresse publique du site, ex. `https://macuve.vercel.app` (sans `/` final) |
 | `MYPAYGA_CONTACT_EMAIL` | facultatif : e-mail transmis à MyPayGa avec chaque paiement |
 | `SEED_DEMO` | `1` pour créer le livreur de démonstration (facultatif) |
-| `CONTACT_EMAIL` | e-mail de contact affiché sur la page Confidentialité (demandé par Google Play) |
+| `CONTACT_EMAIL` | facultatif : autre e-mail de contact pour la page Confidentialité (par défaut service@montransfert.me) |
 
 4. Relancer le déploiement (**Deployments > Redeploy**). Le script `vercel-build` applique les migrations, crée les données de départ, puis compile le site. Les aperçus de PR (Preview) sont seulement compilés : ils ne touchent jamais à la base de production.
