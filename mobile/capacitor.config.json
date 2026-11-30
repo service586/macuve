@@ -1,0 +1,27 @@
+{
+  "appId": "me.montransfert.macuve",
+  "appName": "MaCuve",
+  "webDir": "www",
+  "server": {
+    "url": "https://macuve.vercel.app",
+    "cleartext": false,
+    "errorPath": "hors-ligne.html"
+  },
+  "android": {
+    "appendUserAgent": "MaCuveApp/1.0 Android",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#0369a1",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "backgroundColor": "#075985",
+      "style": "DARK",
+      "overlaysWebView": false
+    }
+  }
+}

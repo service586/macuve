@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Appli Android (Capacitor), hors du site.
+    "mobile/**",
   ]),
 ]);
 

@@ -51,7 +51,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
         <footer className="border-t border-slate-200 px-4 py-6 text-center text-sm text-slate-500">
-          MaCuve · Grand Libreville
+          MaCuve · Grand Libreville · une solution de MonTransfert ·{" "}
+          <Link href="/confidentialite" className="hover:underline">
+            Confidentialité
+          </Link>
         </footer>
       </body>
     </html>

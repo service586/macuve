@@ -1,0 +1,78 @@
+# Compile l'appli Android MaCuve (dossier mobile/) sur les serveurs de GitHub.
+# Résultat : onglet « Actions » du dépôt > dernière exécution > « Artifacts » en bas de page.
+#  - macuve-apk-test : APK à installer directement sur un téléphone Android (pour essayer).
+#  - macuve-google-play : fichier .aab signé pour Google Play (seulement si les secrets de signature existent).
+name: Appli Android
+
+on:
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["mobile/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HAS_KEYSTORE: ${{ secrets.MACUVE_KEYSTORE_BASE64 != '' }}
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # Le SDK Android est déjà installé sur les machines ubuntu de GitHub (ANDROID_HOME).
+      - name: Installer Capacitor et préparer le projet Android
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Compiler l'APK de test
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macuve-apk-test
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - name: Compiler la version Google Play (signée)
+        if: ${{ github.event_name != 'pull_request' && env.HAS_KEYSTORE == 'true' }}
+        working-directory: mobile/android
+        env:
+          KEYSTORE_B64: ${{ secrets.MACUVE_KEYSTORE_BASE64 }}
+          MACUVE_KEYSTORE_PASSWORD: ${{ secrets.MACUVE_KEYSTORE_PASSWORD }}
+          MACUVE_KEY_ALIAS: ${{ secrets.MACUVE_KEY_ALIAS }}
+          MACUVE_KEY_PASSWORD: ${{ secrets.MACUVE_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/macuve.jks"
+          export MACUVE_KEYSTORE_FILE="$RUNNER_TEMP/macuve.jks"
+          ./gradlew bundleRelease assembleRelease --no-daemon
+          rm -f "$RUNNER_TEMP/macuve.jks"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name != 'pull_request' && hashFiles('mobile/android/app/build/outputs/bundle/release/*.aab') != '' }}
+        with:
+          name: macuve-google-play
+          path: |
+            mobile/android/app/build/outputs/bundle/release/app-release.aab
+            mobile/android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 90
