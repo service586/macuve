@@ -1,0 +1,5 @@
+node_modules/
+# Clé de signature Google Play : à garder précieusement, jamais dans le dépôt
+*.jks
+*.keystore
+keystore.properties
