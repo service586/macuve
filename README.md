@@ -51,9 +51,31 @@ Il n'y a pas de tâche planifiée : les délais sont vérifiés à chaque affich
 
 ## Comptes clients
 
-Le client se connecte avec son numéro et un code à 6 chiffres reçu par SMS (valable 10 minutes, 5 essais, 3 codes au plus par quart d'heure). Son historique reprend aussi les commandes passées sans compte avec ce numéro, et le formulaire de commande est prérempli avec sa dernière adresse. Commander sans compte reste possible.
+Comme chez un service de transfert d'argent, toute commande passe par un compte client. Sur la page d'accueil, le visiteur choisit d'abord sa commune et son volume ; pour indiquer son quartier, son repère et payer, il doit créer son compte (ou se connecter) avec son **numéro Airtel Money**, confirmé par un code à 6 chiffres reçu par SMS. Il revient ensuite sur le formulaire avec sa commune et son volume déjà choisis. Le paiement est toujours demandé au numéro du compte. Les numéros Moov et ceux des livreurs ou de l'administrateur sont refusés.
 
-Tant que la variable `SMS_PROVIDER` ne vaut pas `twilio`, aucun SMS ne part vraiment : le code est affiché à l'écran pour pouvoir tester.
+L'historique du client reprend aussi les commandes passées sans compte avec ce numéro, et le formulaire est prérempli avec sa dernière adresse.
+
+Qui envoie le code ?
+
+- **Firebase Authentication** (recommandé) dès que les variables `NEXT_PUBLIC_FIREBASE_*` sont présentes (voir plus bas). Firebase envoie le SMS et vérifie le code ; le site vérifie ensuite le jeton remis par Firebase avec les clés publiques de Google. Aucun compte de service n'est nécessaire.
+- Sinon, le site génère lui-même le code (valable 10 minutes, 5 essais, 3 codes au plus par quart d'heure). Tant que `SMS_PROVIDER` ne vaut pas `twilio`, aucun SMS ne part : le code est affiché à l'écran pour pouvoir tester.
+
+## Codes SMS avec Firebase
+
+1. Console Firebase (https://console.firebase.google.com) : créer un projet « MaCuve » (ou réutiliser un projet existant). L'envoi de SMS demande le forfait **Blaze** (paiement à l'usage).
+2. **Authentication > Sign-in method** : activer **Téléphone**.
+3. **Authentication > Settings > SMS region policy** : si une liste est définie, y autoriser le **Gabon**.
+4. **Authentication > Settings > Authorized domains** : ajouter `macuve.vercel.app` (et l'adresse d'aperçu Vercel de la branche pour tester un aperçu).
+5. **Paramètres du projet > Vos applications** : ajouter une application **Web**, puis copier sa configuration dans Vercel > Settings > Environment Variables (Production et Preview) :
+
+| Variable | Valeur (dans `firebaseConfig`) |
+| :--- | :--- |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | `apiKey` |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | `authDomain` |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | `projectId` |
+| `NEXT_PUBLIC_FIREBASE_APP_ID` | `appId` |
+
+Ces valeurs ne sont pas secrètes (elles sont visibles dans le navigateur). Redéployer ensuite. Pour tester sans dépenser de SMS : **Authentication > Sign-in method > Téléphone > Numéros de téléphone pour les tests** (ex. `+241077000001` avec le code `123456`).
 
 ## Envoyer de vrais SMS (Twilio)
 
