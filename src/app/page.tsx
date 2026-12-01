@@ -3,10 +3,11 @@ import { db } from "@/lib/db";
 import { Card } from "@/components/ui";
 import { OrderForm } from "./OrderForm";
 import { getCurrentCustomer } from "@/lib/auth";
-import { isAirtelNumber } from "@/lib/phone";
+import { getFirebaseWebConfig } from "@/lib/firebaseConfig";
 
-export default async function Home() {
+export default async function Home({ searchParams }: PageProps<"/">) {
   await connection();
+  const { commune, volume } = await searchParams;
   const customer = await getCurrentCustomer();
   const lastOrder = customer
     ? await db.order.findFirst({
@@ -50,16 +51,18 @@ export default async function Home() {
         </p>
       </div>
       <Card>
-        <h2 className="mb-4 text-xl font-bold">
+        <h2 id="commande" className="mb-4 scroll-mt-4 text-xl font-bold">
           {customer?.name ? `Bonjour ${customer.name}, de l'eau ?` : "Commander de l'eau"}
         </h2>
         <OrderForm
           zones={zones.map((z) => ({ id: z.id, name: z.name, neighborhoods: z.neighborhoods, pricePer1000Xaf: z.pricePer1000Xaf }))}
+          customer={customer ? { phone: customer.phone } : null}
+          firebase={getFirebaseWebConfig()}
           defaults={{
             name: customer?.name || lastOrder?.customerName,
-            phone: lastOrder?.customerPhone ?? (customer && isAirtelNumber(customer.phone) ? customer.phone : undefined),
-            zoneId: lastOrder?.zoneId,
-            liters: lastOrder?.liters,
+            // Commune et volume choisis avant l'inscription, sinon ceux de la dernière commande.
+            zoneId: typeof commune === "string" ? commune : lastOrder?.zoneId,
+            liters: typeof volume === "string" ? Number(volume) : lastOrder?.liters,
             neighborhood: lastOrder?.neighborhood,
             landmark: lastOrder?.landmark,
             lat: lastOrder?.lat,
