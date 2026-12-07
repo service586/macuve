@@ -38,6 +38,7 @@ Le client commande de 1000 L à 10 000 L, par tranches de 1000 L. Le prix d'une 
 | `src/app/admin/` | Administration : commandes, validation des livreurs, tarifs et commission, reversements, SMS |
 | `src/lib/payments/` | Paiement. Chaque prestataire implémente `PaymentProvider` : `mock` (simulation) et `mypayga` |
 | `src/app/api/paiement/webhook/[provider]` | Réception des notifications de paiement des prestataires |
+| `mobile/` | Appli Android (Capacitor) qui ouvre le site en ligne : voir `mobile/README.md` |
 
 ## Comment une commande trouve son livreur
 
@@ -124,5 +125,6 @@ Pour brancher un autre prestataire : créer `src/lib/payments/<prestataire>.ts` 
 | `APP_URL` | avec `mypayga` : adresse publique du site, ex. `https://macuve.vercel.app` (sans `/` final) |
 | `MYPAYGA_CONTACT_EMAIL` | facultatif : e-mail transmis à MyPayGa avec chaque paiement |
 | `SEED_DEMO` | `1` pour créer le livreur de démonstration (facultatif) |
+| `CONTACT_EMAIL` | facultatif : autre e-mail de contact pour la page Confidentialité (par défaut service@montransfert.me) |
 
 4. Relancer le déploiement (**Deployments > Redeploy**). Le script `vercel-build` applique les migrations, crée les données de départ, puis compile le site. Les aperçus de PR (Preview) sont seulement compilés : ils ne touchent jamais à la base de production.
