@@ -1,0 +1,22 @@
+{
+  "name": "macuve-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Appli Android MaCuve (Capacitor) : affiche le site MaCuve en ligne dans une vraie appli.",
+  "scripts": {
+    "sync": "cap sync android",
+    "icons": "capacitor-assets generate --android",
+    "open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.0.0"
+  }
+}
