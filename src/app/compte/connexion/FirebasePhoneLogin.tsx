@@ -121,9 +121,9 @@ export function FirebasePhoneLogin({ config, next }: { config: FirebaseWebConfig
       const credential = await confirmation.current.confirm(code);
       const idToken = await credential.user.getIdToken();
       await (await getFirebaseAuth(config)).signOut();
-      // En cas de succès, le serveur ouvre la session et redirige : la suite n'est pas exécutée.
+      // En cas de succès, le serveur redirige et ne renvoie rien : seul un refus porte un message.
       const result = await firebaseCustomerLogin(idToken, next ?? "");
-      setError(result.error);
+      if (result?.error) setError(result.error);
     } catch (err) {
       console.error("Vérification du code Firebase :", err);
       setError(messageFor(err));
