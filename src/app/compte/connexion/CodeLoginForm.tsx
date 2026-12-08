@@ -15,7 +15,7 @@ export function CodeLoginForm({ next }: { next?: string }) {
         {state.error && <Alert>{state.error}</Alert>}
         <div>
           <label className={labelClass} htmlFor="phone">
-            Votre numéro de téléphone
+            Votre numéro Airtel Money
           </label>
           <input
             id="phone"
@@ -60,7 +60,7 @@ export function CodeLoginForm({ next }: { next?: string }) {
             autoFocus
           />
         </div>
-        <SubmitButton pendingText="Vérification…">Se connecter</SubmitButton>
+        <SubmitButton pendingText="Vérification…">Valider</SubmitButton>
       </form>
       <div className="flex flex-wrap gap-2">
         <form action={action}>
