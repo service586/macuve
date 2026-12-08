@@ -35,11 +35,15 @@ function messageFor(e: unknown): string {
     "auth/invalid-verification-code": "Code incorrect.",
     "auth/code-expired": "Code expiré. Demandez-en un nouveau.",
     "auth/network-request-failed": "Pas de connexion Internet. Réessayez.",
-    "auth/captcha-check-failed": "La vérification anti-robot a échoué. Rechargez la page et réessayez.",
   };
   // Les autres erreurs (domaine non autorisé, SMS désactivé pour le Gabon…) relèvent du réglage Firebase :
   // le code est affiché pour pouvoir le corriger.
-  return messages[code] ?? `L'envoi du code n'a pas fonctionné${code ? ` (${code})` : ""}. Réessayez dans un instant.`;
+  if (messages[code]) return messages[code];
+  // Détail renvoyé par Firebase (ex. « Hostname match not found »), utile pour corriger le réglage en cause.
+  const detail = e instanceof Error ? e.message.replace(/^Firebase:\s*/, "").replace(/\s*\(auth\/[^)]*\)\.?$/, "").trim() : "";
+  const prefix = code === "auth/captcha-check-failed" ? "La vérification anti-robot a échoué" : "L'envoi du code n'a pas fonctionné";
+  const info = [code, detail && !/^Error$/i.test(detail) ? detail : ""].filter(Boolean).join(" : ");
+  return `${prefix}${info ? ` (${info})` : ""}. Rechargez la page et réessayez.`;
 }
 
 export function FirebasePhoneLogin({ config, next }: { config: FirebaseWebConfig; next?: string }) {
