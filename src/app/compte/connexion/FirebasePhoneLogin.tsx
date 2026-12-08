@@ -53,20 +53,26 @@ export function FirebasePhoneLogin({ config, next }: { config: FirebaseWebConfig
 
   useEffect(() => () => verifier.current?.clear(), []);
 
-  async function sendCode(target: string) {
-    const auth = await getFirebaseAuth(config);
-    const { RecaptchaVerifier, signInWithPhoneNumber } = await import("firebase/auth");
-    // Un nouvel emplacement à chaque envoi : reCAPTCHA refuse de s'afficher deux fois au même endroit.
+  // Un nouveau reCAPTCHA à chaque demande : une vérification anti-robot ne sert qu'une fois.
+  async function freshVerifier(auth: Auth): Promise<RecaptchaVerifier> {
+    const { RecaptchaVerifier } = await import("firebase/auth");
+    // Un nouvel emplacement à chaque fois : reCAPTCHA refuse de s'afficher deux fois au même endroit.
     verifier.current?.clear();
     const slot = document.createElement("div");
     captchaHost.current?.replaceChildren(slot);
     verifier.current = new RecaptchaVerifier(auth, slot, { size: "invisible" });
-    // Numéros gabonais à 9 chiffres (+241 077…) ; ancienne écriture à 8 chiffres (+241 77…) en secours.
+    return verifier.current;
+  }
+
+  async function sendCode(target: string) {
+    const auth = await getFirebaseAuth(config);
+    const { signInWithPhoneNumber } = await import("firebase/auth");
+    // Numéros gabonais à 9 chiffres (+241 077…) ; ancienne écriture à 8 chiffres (+241 77…) si Firebase refuse la première.
     try {
-      confirmation.current = await signInWithPhoneNumber(auth, `+241${target}`, verifier.current);
+      confirmation.current = await signInWithPhoneNumber(auth, `+241${target}`, await freshVerifier(auth));
     } catch (e) {
       if (errorCode(e) !== "auth/invalid-phone-number") throw e;
-      confirmation.current = await signInWithPhoneNumber(auth, `+241${target.slice(1)}`, verifier.current);
+      confirmation.current = await signInWithPhoneNumber(auth, `+241${target.slice(1)}`, await freshVerifier(auth));
     }
   }
 
