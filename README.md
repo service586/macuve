@@ -112,7 +112,7 @@ Pour brancher un autre prestataire : créer `src/lib/payments/<prestataire>.ts` 
 
 1. Sur [vercel.com](https://vercel.com), créer un compte avec « Continue with GitHub », puis importer le dépôt `macuve`.
 2. Dans le projet Vercel, onglet **Storage**, ajouter une base **Neon** (Postgres, offre gratuite). Vercel crée lui-même `DATABASE_URL` et `DATABASE_URL_UNPOOLED`.
-3. Dans **Settings > Environment Variables**, ajouter :
+3. Dans **Settings > Environment Variables**, ajouter (en cochant **Production et Preview**, sinon les aperçus des branches plantent dès la connexion d'un client ; une variable ajoutée ou modifiée ne compte qu'au déploiement suivant) :
 
 | Variable | Valeur |
 | --- | --- |
