@@ -3,10 +3,9 @@ import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth";
 import { formatDate, formatLiters, formatXaf } from "@/lib/format";
 import { displayPhone } from "@/lib/phone";
-import { Card, PageTitle, StatusBadge, buttonClass, inputClass, labelClass, secondaryButtonClass } from "@/components/ui";
+import { Card, PageTitle, StatusBadge, buttonClass, secondaryButtonClass } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { logout } from "../auth/actions";
-import { updateName } from "./actions";
 
 export default async function CustomerAccountPage() {
   const user = await requireRole("CUSTOMER");
@@ -30,17 +29,14 @@ export default async function CustomerAccountPage() {
         </form>
       </div>
 
-      {!user.name && (
-        <Card>
-          <form action={updateName} className="space-y-3">
-            <label className={labelClass} htmlFor="name">
-              Comment vous appelez-vous ?
-            </label>
-            <div className="flex gap-2">
-              <input id="name" name="name" className={inputClass} autoComplete="name" minLength={2} required />
-              <SubmitButton>Enregistrer</SubmitButton>
-            </div>
-          </form>
+      {(!user.name || !user.pinHash) && (
+        <Card className="border-sky-300 bg-sky-50">
+          <p className="mb-3 text-sm text-slate-700">
+            Choisissez votre code secret à 4 chiffres : il vous permettra de vous reconnecter sans attendre de SMS.
+          </p>
+          <Link href="/compte/bienvenue" className={buttonClass}>
+            Choisir mon code secret
+          </Link>
         </Card>
       )}
 

@@ -5,6 +5,7 @@ import { customerLogin, type CodeState } from "../actions";
 import { Alert, inputClass, labelClass, secondaryButtonClass } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { displayPhone } from "@/lib/phone";
+import { PinField } from "./PinField";
 
 export function CodeLoginForm({ next }: { next?: string }) {
   const [state, action] = useActionState<CodeState, FormData>(customerLogin, { step: "phone" });
@@ -28,8 +29,32 @@ export function CodeLoginForm({ next }: { next?: string }) {
             required
           />
         </div>
-        <SubmitButton pendingText="Envoi…">Recevoir un code par SMS</SubmitButton>
+        <SubmitButton pendingText="Patientez…">Continuer</SubmitButton>
       </form>
+    );
+  }
+
+  if (state.step === "pin") {
+    return (
+      <div className="space-y-4">
+        <form action={action} className="space-y-4">
+          {state.error && <Alert>{state.error}</Alert>}
+          <p className="text-sm text-slate-600">Bon retour ! Entrez le code secret de votre compte {displayPhone(state.phone)}.</p>
+          <input type="hidden" name="next" value={next ?? ""} />
+          <PinField autoFocus />
+          <SubmitButton pendingText="Vérification…">Se connecter</SubmitButton>
+        </form>
+        <div className="flex flex-wrap gap-2">
+          <form action={action}>
+            <input type="hidden" name="intent" value="forgot" />
+            <SubmitButton className={`${secondaryButtonClass} text-sm`}>Code secret oublié ?</SubmitButton>
+          </form>
+          <form action={action}>
+            <input type="hidden" name="intent" value="restart" />
+            <SubmitButton className={`${secondaryButtonClass} text-sm`}>Changer de numéro</SubmitButton>
+          </form>
+        </div>
+      </div>
     );
   }
 
