@@ -10,7 +10,7 @@ import { isAirtelNumber } from "@/lib/phone";
 import { getPaymentProvider } from "@/lib/payments";
 import { applyPaymentResult } from "@/lib/orders";
 import { isInGrandLibreville } from "@/lib/geo";
-import { getCurrentCustomer } from "@/lib/auth";
+import { createSession, getCurrentCustomer } from "@/lib/auth";
 import { MAX_LITERS, MIN_LITERS, LITERS_STEP, priceForVolume } from "@/lib/volumes";
 
 export type FormState = { error?: string } | undefined;
@@ -72,6 +72,8 @@ export async function createOrder(_prev: FormState, formData: FormData): Promise
   });
 
   await startPayment(order.id);
+  // Le client qui commande prolonge sa connexion d'un an.
+  await createSession(customer.id);
   redirect(`/commande/${order.ref}/paiement`);
 }
 

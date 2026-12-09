@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Auth, ConfirmationResult, RecaptchaVerifier } from "firebase/auth";
-import { checkCustomerPhone, firebaseCustomerLogin } from "../actions";
+import { checkCustomerPhone, firebaseCustomerLogin, pinCustomerLogin } from "../actions";
+import { PinField } from "./PinField";
 import { Alert, buttonClass, inputClass, labelClass, secondaryButtonClass } from "@/components/ui";
 import { displayPhone } from "@/lib/phone";
 import type { FirebaseWebConfig } from "@/lib/firebaseConfig";
@@ -47,7 +48,9 @@ function messageFor(e: unknown): string {
 }
 
 export function FirebasePhoneLogin({ config, next }: { config: FirebaseWebConfig; next?: string }) {
-  const [step, setStep] = useState<"phone" | "code">("phone");
+  const [step, setStep] = useState<"phone" | "pin" | "code">("phone");
+  // Vrai quand le SMS sert à remplacer un code secret oublié.
+  const [reset, setReset] = useState(false);
   const [phone, setPhone] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -87,8 +90,45 @@ export function FirebasePhoneLogin({ config, next }: { config: FirebaseWebConfig
     try {
       const checked = await checkCustomerPhone(String(new FormData(e.currentTarget).get("phone") ?? ""));
       if (!checked.ok) return setError(checked.error);
-      await sendCode(checked.phone);
       setPhone(checked.phone);
+      // Compte déjà protégé par un code secret : pas de SMS.
+      if (checked.hasPin) return setStep("pin");
+      await sendCode(checked.phone);
+      setReset(false);
+      setStep("code");
+    } catch (err) {
+      console.error("Envoi du code Firebase :", err);
+      setError(messageFor(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onPin(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setError(undefined);
+    try {
+      // En cas de succès, le serveur redirige et ne renvoie rien.
+      const result = await pinCustomerLogin(phone, String(new FormData(e.currentTarget).get("pin") ?? ""), next ?? "");
+      if (!result?.error) return;
+      setError(result.error);
+      if (result.needSms) setStep("phone");
+    } catch (err) {
+      console.error("Connexion par code secret :", err);
+      setError("La connexion n'a pas fonctionné. Vérifiez Internet et réessayez.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Code secret oublié : on confirme le numéro par SMS, puis le client en choisit un nouveau.
+  async function onForgot() {
+    setBusy(true);
+    setError(undefined);
+    try {
+      await sendCode(phone);
+      setReset(true);
       setStep("code");
     } catch (err) {
       console.error("Envoi du code Firebase :", err);
@@ -122,7 +162,7 @@ export function FirebasePhoneLogin({ config, next }: { config: FirebaseWebConfig
       const idToken = await credential.user.getIdToken();
       await (await getFirebaseAuth(config)).signOut();
       // En cas de succès, le serveur redirige et ne renvoie rien : seul un refus porte un message.
-      const result = await firebaseCustomerLogin(idToken, next ?? "");
+      const result = await firebaseCustomerLogin(idToken, next ?? "", reset);
       if (result?.error) setError(result.error);
     } catch (err) {
       console.error("Vérification du code Firebase :", err);
@@ -154,9 +194,35 @@ export function FirebasePhoneLogin({ config, next }: { config: FirebaseWebConfig
             />
           </div>
           <button type="submit" disabled={busy} className={buttonClass}>
-            {busy ? "Envoi…" : "Recevoir un code par SMS"}
+            {busy ? "Patientez…" : "Continuer"}
           </button>
         </form>
+      ) : step === "pin" ? (
+        <>
+          <form onSubmit={onPin} className="space-y-4">
+            <p className="text-sm text-slate-600">Bon retour ! Entrez le code secret de votre compte {displayPhone(phone)}.</p>
+            <PinField autoFocus />
+            <button type="submit" disabled={busy} className={buttonClass}>
+              {busy ? "Vérification…" : "Se connecter"}
+            </button>
+          </form>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={onForgot} disabled={busy} className={`${secondaryButtonClass} text-sm`}>
+              Code secret oublié ?
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setError(undefined);
+                setStep("phone");
+              }}
+              disabled={busy}
+              className={`${secondaryButtonClass} text-sm`}
+            >
+              Changer de numéro
+            </button>
+          </div>
+        </>
       ) : (
         <>
           <form onSubmit={onCode} className="space-y-4">

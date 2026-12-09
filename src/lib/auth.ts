@@ -5,7 +5,8 @@ import type { Role } from "@prisma/client";
 import { db } from "./db";
 
 const COOKIE = "macuve_session";
-const MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+// Comme dans les applis de VTC : on reste connecté un an sur le même appareil.
+const MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
 function secret(): string {
   const value = process.env.SESSION_SECRET;

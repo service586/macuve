@@ -10,7 +10,7 @@ export default async function CustomerLoginPage({ searchParams }: PageProps<"/co
   const { next } = await searchParams;
   return (
     <div className="mx-auto max-w-md">
-      <PageTitle subtitle="Créez votre compte ou connectez-vous avec votre numéro Airtel Money. Pas de mot de passe : un code vous est envoyé par SMS.">
+      <PageTitle subtitle="Créez votre compte ou connectez-vous avec votre numéro Airtel Money. La première fois, un code vous est envoyé par SMS ; ensuite, votre code secret à 4 chiffres suffit.">
         Mon compte
       </PageTitle>
       <Card>
