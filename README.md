@@ -66,7 +66,7 @@ Qui envoie le code ?
 1. Console Firebase (https://console.firebase.google.com) : créer un projet « MaCuve » (ou réutiliser un projet existant). L'envoi de SMS demande le forfait **Blaze** (paiement à l'usage).
 2. **Authentication > Sign-in method** : activer **Téléphone**.
 3. **Authentication > Settings > SMS region policy** : si une liste est définie, y autoriser le **Gabon**.
-4. **Authentication > Settings > Authorized domains** : ajouter `macuve.vercel.app` (et l'adresse d'aperçu Vercel de la branche pour tester un aperçu).
+4. **Authentication > Settings > Authorized domains** : ajouter `macuve.montransfert.me` et `macuve.vercel.app` (et l'adresse d'aperçu Vercel de la branche pour tester un aperçu).
 5. **Paramètres du projet > Vos applications** : ajouter une application **Web**, puis copier sa configuration dans Vercel > Settings > Environment Variables (Production et Preview) :
 
 | Variable | Valeur (dans `firebaseConfig`) |
@@ -122,7 +122,7 @@ Pour brancher un autre prestataire : créer `src/lib/payments/<prestataire>.ts` 
 | `PAYMENT_PROVIDER` | `mock` (simulation sur le site) ou `mypayga` (vrais appels à MyPayGa) |
 | `MYPAYGA_API_KEY` | avec `mypayga` : clé API MyPayGa, `stest_…` (test) ou `sprod_…` (réel) |
 | `MYPAYGA_SECRET_KEY` | avec `mypayga` : clé secrète MyPayGa, qui vérifie les notifications |
-| `APP_URL` | avec `mypayga` : adresse publique du site, ex. `https://macuve.vercel.app` (sans `/` final) |
+| `APP_URL` | avec `mypayga` : adresse publique du site, ex. `https://macuve.montransfert.me` (sans `/` final) |
 | `MYPAYGA_CONTACT_EMAIL` | facultatif : e-mail transmis à MyPayGa avec chaque paiement |
 | `SEED_DEMO` | `1` pour créer le livreur de démonstration (facultatif) |
 | `CONTACT_EMAIL` | facultatif : autre e-mail de contact pour la page Confidentialité (par défaut service@montransfert.me) |

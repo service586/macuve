@@ -3,9 +3,13 @@
   "appName": "MaCuve",
   "webDir": "www",
   "server": {
-    "url": "https://macuve.vercel.app",
+    "url": "https://macuve.montransfert.me",
     "cleartext": false,
-    "errorPath": "hors-ligne.html"
+    "errorPath": "hors-ligne.html",
+    "allowNavigation": [
+      "macuve.montransfert.me",
+      "macuve.vercel.app"
+    ]
   },
   "android": {
     "appendUserAgent": "MaCuveApp/1.0 Android",

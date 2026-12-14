@@ -1,6 +1,6 @@
 # Appli Android MaCuve
 
-Une seule appli pour les clients **et** les livreurs : elle ouvre le site en ligne (`https://macuve.vercel.app`) dans une vraie appli Android, avec l'icône MaCuve, un écran de démarrage, la position GPS et un écran « Pas de connexion ». Tout ce qui change sur le site (prix, pages, paiement) est donc aussitôt dans l'appli, sans republier sur Google Play.
+Une seule appli pour les clients **et** les livreurs : elle ouvre le site en ligne (`https://macuve.montransfert.me`) dans une vraie appli Android, avec l'icône MaCuve, un écran de démarrage, la position GPS et un écran « Pas de connexion ». Tout ce qui change sur le site (prix, pages, paiement) est donc aussitôt dans l'appli, sans republier sur Google Play.
 
 - Client : commande, paiement Airtel Money (l'invite arrive sur le téléphone comme sur le site), suivi du camion, compte.
 - Livreur : menu « Espace livreur », disponibilité et position GPS, commandes proposées.
@@ -35,7 +35,7 @@ On peut aussi relancer la compilation à la main : **Actions > Appli Android > R
    | `MACUVE_KEY_PASSWORD` | le mot de passe de la clé (souvent le même) |
 
 4. Relancer **Actions > Appli Android > Run workflow** sur `main` : l'artifact `macuve-google-play` contient `app-release.aab`.
-5. Dans la Play Console : créer l'appli « MaCuve », accepter la **signature des applis par Google Play**, envoyer le `.aab` dans **Test interne** puis **Production**. Renseigner la fiche (icône `assets/icon-only.png`, captures d'écran), la politique de confidentialité `https://macuve.vercel.app/confidentialite`, la déclaration de position et la section « Sécurité des données ».
+5. Dans la Play Console : créer l'appli « MaCuve », accepter la **signature des applis par Google Play**, envoyer le `.aab` dans **Test interne** puis **Production**. Renseigner la fiche (icône `assets/icon-only.png`, captures d'écran), la politique de confidentialité `https://macuve.montransfert.me/confidentialite`, la déclaration de position et la section « Sécurité des données ».
 
 Pour chaque nouvelle version envoyée sur Google Play, augmenter `versionCode` (et `versionName`) dans `android/app/build.gradle`.
 
