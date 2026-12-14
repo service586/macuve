@@ -2,14 +2,13 @@
 
 import { useActionState, useState } from "react";
 import { createOrder } from "./commande/actions";
-import { Alert, inputClass, labelClass } from "@/components/ui";
+import Link from "next/link";
+import { Alert, buttonClass, inputClass, labelClass } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { formatLiters, formatXaf } from "@/lib/format";
 import { LocationPicker } from "./LocationPicker";
 import { LITERS_STEP, MAX_LITERS, MIN_LITERS, isValidVolume, priceForVolume } from "@/lib/volumes";
 import { displayPhone } from "@/lib/phone";
-import type { FirebaseWebConfig } from "@/lib/firebaseConfig";
-import { PhoneLogin } from "./compte/connexion/PhoneLogin";
 
 type Zone = { id: string; name: string; neighborhoods: string[]; pricePer1000Xaf: number };
 
@@ -29,13 +28,11 @@ export function OrderForm({
   zones,
   defaults = {},
   customer,
-  firebase,
 }: {
   zones: Zone[];
   defaults?: OrderDefaults;
   // Compte client connecté. Sans compte, seuls la commune et le volume se choisissent avant l'inscription.
   customer: { phone: string } | null;
-  firebase: FirebaseWebConfig | null;
 }) {
   const [state, action] = useActionState(createOrder, undefined);
   const [zoneId, setZoneId] = useState(
@@ -199,16 +196,10 @@ export function OrderForm({
         )}
       </form>
       {!customer && (
-        <section className="space-y-3 rounded-xl border-2 border-sky-200 bg-sky-50 p-4" aria-labelledby="inscription">
-          <h3 id="inscription" className="font-bold text-slate-900">
-            Pour continuer, créez votre compte
-          </h3>
-          <p className="text-sm text-slate-700">
-            Vos commandes et paiements passent par votre compte MaCuve. Indiquez votre numéro Airtel Money : vous recevrez un code
-            par SMS pour le confirmer. Déjà inscrit ? C&apos;est la même démarche.
-          </p>
-          <PhoneLogin firebase={firebase} next={next} />
-        </section>
+        // Sans compte : « Continuer » mène à la page de connexion, puis ramène ici avec la commune et le volume choisis.
+        <Link href={`/compte/connexion?next=${encodeURIComponent(next)}`} className={`${buttonClass} w-full !py-3 text-lg`}>
+          Continuer
+        </Link>
       )}
     </div>
   );
