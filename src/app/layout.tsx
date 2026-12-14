@@ -2,7 +2,7 @@ import { paymentModeBanner } from "@/lib/payments";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
+import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -33,25 +33,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {banner && (
           <div className="bg-amber-400 px-4 py-1.5 text-center text-sm font-semibold text-amber-950">{banner}</div>
         )}
-        <header className="bg-sky-800 text-white">
-          <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
-            <Link href="/" className="mr-auto" aria-label="MaCuve, accueil">
-              <Logo />
-            </Link>
-            <Link href="/" className="text-sm hover:underline">
-              Commander
-            </Link>
-            <Link href="/compte" className="text-sm hover:underline">
-              Mon compte
-            </Link>
-            <Link href="/fournisseur" className="text-sm hover:underline">
-              Espace livreur
-            </Link>
-          </nav>
-        </header>
+        <SiteHeader />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
         <footer className="border-t border-slate-200 px-4 py-6 text-center text-sm text-slate-500">
           MaCuve · Grand Libreville · une solution de MonTransfert ·{" "}
+          <Link href="/fournisseur/connexion" className="hover:underline">
+            Espace livreur
+          </Link>{" "}
+          ·{" "}
           <Link href="/confidentialite" className="hover:underline">
             Confidentialité
           </Link>

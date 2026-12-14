@@ -2,33 +2,22 @@ import { db } from "@/lib/db";
 import { requireSupplier } from "@/lib/auth";
 import { formatDate, formatLiters, formatXaf } from "@/lib/format";
 import { displayPhone } from "@/lib/phone";
-import { Alert, Card, PageTitle, StatusBadge, inputClass, secondaryButtonClass, smallButtonClass } from "@/components/ui";
+import { Alert, Card, StatusBadge, inputClass, secondaryButtonClass, smallButtonClass } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { AutoRefresh } from "../commande/[ref]/AutoRefresh";
-import { logout } from "../auth/actions";
-import { acceptOfferAction, acceptOrder, confirmDelivery, declineOfferAction, startDelivery } from "./actions";
+import { AutoRefresh } from "../../commande/[ref]/AutoRefresh";
+import { acceptOfferAction, acceptOrder, confirmDelivery, declineOfferAction, startDelivery } from "../actions";
 import { advanceDispatch } from "@/lib/dispatch";
 import { directionsUrl, formatDistance } from "@/lib/geo";
-import { DriverPanel } from "./DriverPanel";
-import { Countdown } from "./Countdown";
+import { DriverPanel } from "../DriverPanel";
+import { Countdown } from "../Countdown";
 
 export default async function SupplierDashboard({ searchParams }: PageProps<"/fournisseur">) {
-  const { user, supplier } = await requireSupplier();
+  const { supplier } = await requireSupplier();
   const query = await searchParams;
-
-  const header = (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-      <PageTitle subtitle={`${user.name} · ${displayPhone(user.phone)}`}>{supplier.businessName}</PageTitle>
-      <form action={logout}>
-        <SubmitButton className={secondaryButtonClass}>Se déconnecter</SubmitButton>
-      </form>
-    </div>
-  );
 
   if (supplier.status !== "APPROVED") {
     return (
-      <div className="mx-auto max-w-2xl">
-        {header}
+      <div className="max-w-2xl">
         <Alert kind="info">
           {supplier.status === "PENDING"
             ? "Votre inscription est en cours de vérification. Vous recevrez un SMS dès que votre compte sera activé."
@@ -74,7 +63,6 @@ export default async function SupplierDashboard({ searchParams }: PageProps<"/fo
   return (
     <div className="space-y-6">
       <AutoRefresh seconds={10} />
-      {header}
 
       <DriverPanel available={supplier.available} tracking={supplier.available || mine.length > 0} />
 
@@ -215,35 +203,6 @@ export default async function SupplierDashboard({ searchParams }: PageProps<"/fo
         </div>
       </section>
 
-      <section>
-        <h2 className="mb-3 text-lg font-bold">Historique</h2>
-        {delivered.length === 0 ? (
-          <p className="text-slate-500">Aucune livraison terminée.</p>
-        ) : (
-          <Card className="!p-0 overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-slate-500">
-                <tr>
-                  <th className="px-4 py-2">Livrée</th>
-                  <th className="px-4 py-2">Volume</th>
-                  <th className="px-4 py-2">Pour vous</th>
-                  <th className="px-4 py-2">Reversement</th>
-                </tr>
-              </thead>
-              <tbody>
-                {delivered.map((o) => (
-                  <tr key={o.id} className="border-t border-slate-100">
-                    <td className="px-4 py-2">{formatDate(o.deliveredAt)}</td>
-                    <td className="px-4 py-2">{formatLiters(o.liters)}</td>
-                    <td className="px-4 py-2">{formatXaf(net(o))}</td>
-                    <td className="px-4 py-2">{o.payout?.status === "PAID" ? `Payé ${formatDate(o.payout.paidAt)}` : "À venir"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
-        )}
-      </section>
     </div>
   );
 }

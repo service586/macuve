@@ -23,9 +23,9 @@ export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
 
 export function Logo() {
   return (
-    <span className="flex items-center gap-2">
-      <LogoMark />
-      <span className="text-xl font-extrabold tracking-tight">
+    <span className="flex items-center gap-1.5 sm:gap-2">
+      <LogoMark className="h-7 w-7 sm:h-8 sm:w-8" />
+      <span className="text-lg font-extrabold sm:text-xl tracking-tight">
         Ma<span className="text-sky-300">Cuve</span>
       </span>
     </span>
