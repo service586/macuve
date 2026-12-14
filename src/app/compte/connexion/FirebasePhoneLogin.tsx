@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Auth, ConfirmationResult, RecaptchaVerifier } from "firebase/auth";
 import { checkCustomerPhone, firebaseCustomerLogin, pinCustomerLogin } from "../actions";
 import { PinField } from "./PinField";
+import { NewAccountNotice } from "./NewAccountNotice";
 import { Alert, buttonClass, inputClass, labelClass, secondaryButtonClass } from "@/components/ui";
 import { displayPhone } from "@/lib/phone";
 import type { FirebaseWebConfig } from "@/lib/firebaseConfig";
@@ -51,6 +52,8 @@ export function FirebasePhoneLogin({ config, next }: { config: FirebaseWebConfig
   const [step, setStep] = useState<"phone" | "pin" | "code">("phone");
   // Vrai quand le SMS sert à remplacer un code secret oublié.
   const [reset, setReset] = useState(false);
+  // Vrai quand le numéro n'a pas encore de compte : le SMS sert à l'inscription.
+  const [isNew, setIsNew] = useState(false);
   const [phone, setPhone] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -91,6 +94,7 @@ export function FirebasePhoneLogin({ config, next }: { config: FirebaseWebConfig
       const checked = await checkCustomerPhone(String(new FormData(e.currentTarget).get("phone") ?? ""));
       if (!checked.ok) return setError(checked.error);
       setPhone(checked.phone);
+      setIsNew(checked.isNew);
       // Compte déjà protégé par un code secret : pas de SMS.
       if (checked.hasPin) return setStep("pin");
       await sendCode(checked.phone);
@@ -226,6 +230,7 @@ export function FirebasePhoneLogin({ config, next }: { config: FirebaseWebConfig
       ) : (
         <>
           <form onSubmit={onCode} className="space-y-4">
+            {isNew && !reset && <NewAccountNotice phone={phone} />}
             <p className="text-sm text-slate-600">Code envoyé par SMS au {displayPhone(phone)}.</p>
             <div>
               <label className={labelClass} htmlFor="code">

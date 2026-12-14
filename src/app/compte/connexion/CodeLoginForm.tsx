@@ -1,5 +1,6 @@
 "use client";
 
+import { NewAccountNotice } from "./NewAccountNotice";
 import { useActionState } from "react";
 import { customerLogin, type CodeState } from "../actions";
 import { Alert, inputClass, labelClass, secondaryButtonClass } from "@/components/ui";
@@ -67,6 +68,7 @@ export function CodeLoginForm({ next }: { next?: string }) {
             Mode test, aucun SMS n&apos;est envoyé : votre code est <strong className="font-mono">{state.testCode}</strong>
           </Alert>
         )}
+        {state.isNew && <NewAccountNotice phone={state.phone} />}
         <p className="text-sm text-slate-600">Code envoyé par SMS au {displayPhone(state.phone)}.</p>
         <input type="hidden" name="next" value={next ?? ""} />
         <div>
