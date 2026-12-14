@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Card, PageTitle } from "@/components/ui";
 import { getCurrentCustomer } from "@/lib/auth";
 import { getFirebaseWebConfig } from "@/lib/firebaseConfig";
+import { isSmsTestMode } from "@/lib/notify";
 import { PhoneLogin } from "./PhoneLogin";
 
 export default async function CustomerLoginPage({ searchParams }: PageProps<"/compte/connexion">) {
@@ -13,7 +14,7 @@ export default async function CustomerLoginPage({ searchParams }: PageProps<"/co
     <div className="mx-auto max-w-md">
       <PageTitle subtitle="Entrez votre numéro Airtel Money puis votre code secret à 4 chiffres.">Connexion</PageTitle>
       <Card>
-        <PhoneLogin firebase={getFirebaseWebConfig()} next={nextPath} />
+        <PhoneLogin firebase={isSmsTestMode() ? getFirebaseWebConfig() : null} next={nextPath} />
       </Card>
       <div className="mt-4 space-y-2 text-center text-sm text-slate-600">
         <p>

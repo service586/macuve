@@ -60,7 +60,15 @@ async function call<T>(method: "GET" | "POST", path: string, data: Record<string
     init.headers = { "Content-Type": "application/json", Accept: "application/json" };
     init.body = JSON.stringify(data);
   }
-  const res = await fetch(url, init);
+  let res: Response;
+  try {
+    res = await fetch(url, init);
+  } catch (e) {
+    // « fetch failed » seul ne dit rien : on ajoute la cause réseau (DNS, connexion refusée, certificat, délai…).
+    const cause = (e as { cause?: { code?: string; message?: string } })?.cause;
+    const detail = [cause?.code, cause?.message].filter(Boolean).join(" ");
+    throw new Error(`MyPayGa ${path} injoignable : ${e instanceof Error ? e.message : String(e)}${detail ? ` (${detail})` : ""}`);
+  }
   const text = await res.text();
   let json: unknown;
   try {

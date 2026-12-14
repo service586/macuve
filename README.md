@@ -59,14 +59,14 @@ L'historique du client reprend aussi les commandes passées sans compte avec ce 
 Qui envoie le code ?
 
 - **Firebase Authentication** (recommandé) dès que les variables `NEXT_PUBLIC_FIREBASE_*` sont présentes (voir plus bas). Firebase envoie le SMS et vérifie le code ; le site vérifie ensuite le jeton remis par Firebase avec les clés publiques de Google. Aucun compte de service n'est nécessaire.
-- Sinon, le site génère lui-même le code (valable 10 minutes, 5 essais, 3 codes au plus par quart d'heure). Tant que `SMS_PROVIDER` ne vaut pas `twilio`, aucun SMS ne part : le code est affiché à l'écran pour pouvoir tester.
+- Sinon, le site génère lui-même le code (valable 10 minutes, 5 essais, 3 codes au plus par quart d'heure). Tant que `SMS_PROVIDER` ne vaut pas `smsto` ou `twilio`, aucun SMS ne part : le code est affiché à l'écran pour pouvoir tester.
 
 ## Codes SMS avec Firebase
 
 1. Console Firebase (https://console.firebase.google.com) : créer un projet « MaCuve » (ou réutiliser un projet existant). L'envoi de SMS demande le forfait **Blaze** (paiement à l'usage).
 2. **Authentication > Sign-in method** : activer **Téléphone**.
 3. **Authentication > Settings > SMS region policy** : si une liste est définie, y autoriser le **Gabon**.
-4. **Authentication > Settings > Authorized domains** : ajouter `macuve.vercel.app` (et l'adresse d'aperçu Vercel de la branche pour tester un aperçu).
+4. **Authentication > Settings > Authorized domains** : ajouter `macuve.montransfert.me` et `macuve.vercel.app` (et l'adresse d'aperçu Vercel de la branche pour tester un aperçu).
 5. **Paramètres du projet > Vos applications** : ajouter une application **Web**, puis copier sa configuration dans Vercel > Settings > Environment Variables (Production et Preview) :
 
 | Variable | Valeur (dans `firebaseConfig`) |
@@ -77,6 +77,22 @@ Qui envoie le code ?
 | `NEXT_PUBLIC_FIREBASE_APP_ID` | `appId` |
 
 Ces valeurs ne sont pas secrètes (elles sont visibles dans le navigateur). Redéployer ensuite. Pour tester sans dépenser de SMS : **Authentication > Sign-in method > Téléphone > Numéros de téléphone pour les tests** (ex. `+241077000001` avec le code `123456`).
+
+## Envoyer les SMS soi-même (sms.to, recommandé pour le Gabon)
+
+Firebase peut suspendre l'envoi vers le Gabon (erreur `auth/error-code:-39`). Avec un fournisseur SMS branché, le site génère et envoie lui-même le code de connexion : Firebase n'est plus utilisé, même si ses variables restent présentes. Les SMS de commande (livreur, client) partent aussi.
+
+1. Créer un compte sur https://sms.to, le vérifier, ajouter du crédit, et demander le nom d'expéditeur « MaCuve » (Sender ID) pour le Gabon si possible.
+2. Dans sms.to > API Keys, créer une clé.
+3. Dans Vercel > Settings > Environment Variables (Production) :
+
+| Variable | Valeur |
+|---|---|
+| `SMS_PROVIDER` | `smsto` |
+| `SMSTO_API_KEY` | la clé API sms.to |
+| `SMS_SENDER` | facultatif : nom d'expéditeur, `MaCuve` par défaut |
+
+Puis redéployer. Chaque SMS apparaît dans Admin > SMS avec « envoyé » ou « non envoyé » (et la raison).
 
 ## Envoyer de vrais SMS (Twilio)
 
@@ -122,7 +138,7 @@ Pour brancher un autre prestataire : créer `src/lib/payments/<prestataire>.ts` 
 | `PAYMENT_PROVIDER` | `mock` (simulation sur le site) ou `mypayga` (vrais appels à MyPayGa) |
 | `MYPAYGA_API_KEY` | avec `mypayga` : clé API MyPayGa, `stest_…` (test) ou `sprod_…` (réel) |
 | `MYPAYGA_SECRET_KEY` | avec `mypayga` : clé secrète MyPayGa, qui vérifie les notifications |
-| `APP_URL` | avec `mypayga` : adresse publique du site, ex. `https://macuve.vercel.app` (sans `/` final) |
+| `APP_URL` | avec `mypayga` : adresse publique du site, ex. `https://macuve.montransfert.me` (sans `/` final) |
 | `MYPAYGA_CONTACT_EMAIL` | facultatif : e-mail transmis à MyPayGa avec chaque paiement |
 | `SEED_DEMO` | `1` pour créer le livreur de démonstration (facultatif) |
 | `CONTACT_EMAIL` | facultatif : autre e-mail de contact pour la page Confidentialité (par défaut service@montransfert.me) |

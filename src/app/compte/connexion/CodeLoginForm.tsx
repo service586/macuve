@@ -70,6 +70,12 @@ export function CodeLoginForm({ next }: { next?: string }) {
         )}
         {state.isNew && <NewAccountNotice phone={state.phone} />}
         <p className="text-sm text-slate-600">Code envoyé par SMS au {displayPhone(state.phone)}.</p>
+        {!state.testCode && (
+          <p className="text-xs text-slate-500">
+            Pas reçu au bout d&apos;une minute ? Regardez dans les messages <strong>Spam</strong> ou <strong>Bloqués</strong> de
+            votre téléphone.
+          </p>
+        )}
         <input type="hidden" name="next" value={next ?? ""} />
         <div>
           <label className={labelClass} htmlFor="code">
