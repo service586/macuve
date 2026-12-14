@@ -3,7 +3,6 @@ import { db } from "@/lib/db";
 import { Card } from "@/components/ui";
 import { OrderForm } from "./OrderForm";
 import { getCurrentCustomer } from "@/lib/auth";
-import { getFirebaseWebConfig } from "@/lib/firebaseConfig";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   await connection();
@@ -57,7 +56,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <OrderForm
           zones={zones.map((z) => ({ id: z.id, name: z.name, neighborhoods: z.neighborhoods, pricePer1000Xaf: z.pricePer1000Xaf }))}
           customer={customer ? { phone: customer.phone } : null}
-          firebase={getFirebaseWebConfig()}
           defaults={{
             name: customer?.name || lastOrder?.customerName,
             // Commune et volume choisis avant l'inscription, sinon ceux de la dernière commande.
