@@ -227,6 +227,10 @@ export function FirebasePhoneLogin({ config, next }: { config: FirebaseWebConfig
         <>
           <form onSubmit={onCode} className="space-y-4">
             <p className="text-sm text-slate-600">Code envoyé par SMS au {displayPhone(phone)}.</p>
+            <p className="text-xs text-slate-500">
+              Pas reçu au bout d&apos;une minute ? Regardez dans les messages <strong>Spam</strong> ou <strong>Bloqués</strong> de
+              votre téléphone : le code vient d&apos;un expéditeur inconnu.
+            </p>
             <div>
               <label className={labelClass} htmlFor="code">
                 Code à 6 chiffres
