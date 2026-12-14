@@ -59,7 +59,7 @@ L'historique du client reprend aussi les commandes passées sans compte avec ce 
 Qui envoie le code ?
 
 - **Firebase Authentication** (recommandé) dès que les variables `NEXT_PUBLIC_FIREBASE_*` sont présentes (voir plus bas). Firebase envoie le SMS et vérifie le code ; le site vérifie ensuite le jeton remis par Firebase avec les clés publiques de Google. Aucun compte de service n'est nécessaire.
-- Sinon, le site génère lui-même le code (valable 10 minutes, 5 essais, 3 codes au plus par quart d'heure). Tant que `SMS_PROVIDER` ne vaut pas `twilio`, aucun SMS ne part : le code est affiché à l'écran pour pouvoir tester.
+- Sinon, le site génère lui-même le code (valable 10 minutes, 5 essais, 3 codes au plus par quart d'heure). Tant que `SMS_PROVIDER` ne vaut pas `smsto` ou `twilio`, aucun SMS ne part : le code est affiché à l'écran pour pouvoir tester.
 
 ## Codes SMS avec Firebase
 
@@ -77,6 +77,22 @@ Qui envoie le code ?
 | `NEXT_PUBLIC_FIREBASE_APP_ID` | `appId` |
 
 Ces valeurs ne sont pas secrètes (elles sont visibles dans le navigateur). Redéployer ensuite. Pour tester sans dépenser de SMS : **Authentication > Sign-in method > Téléphone > Numéros de téléphone pour les tests** (ex. `+241077000001` avec le code `123456`).
+
+## Envoyer les SMS soi-même (sms.to, recommandé pour le Gabon)
+
+Firebase peut suspendre l'envoi vers le Gabon (erreur `auth/error-code:-39`). Avec un fournisseur SMS branché, le site génère et envoie lui-même le code de connexion : Firebase n'est plus utilisé, même si ses variables restent présentes. Les SMS de commande (livreur, client) partent aussi.
+
+1. Créer un compte sur https://sms.to, le vérifier, ajouter du crédit, et demander le nom d'expéditeur « MaCuve » (Sender ID) pour le Gabon si possible.
+2. Dans sms.to > API Keys, créer une clé.
+3. Dans Vercel > Settings > Environment Variables (Production) :
+
+| Variable | Valeur |
+|---|---|
+| `SMS_PROVIDER` | `smsto` |
+| `SMSTO_API_KEY` | la clé API sms.to |
+| `SMS_SENDER` | facultatif : nom d'expéditeur, `MaCuve` par défaut |
+
+Puis redéployer. Chaque SMS apparaît dans Admin > SMS avec « envoyé » ou « non envoyé » (et la raison).
 
 ## Envoyer de vrais SMS (Twilio)
 

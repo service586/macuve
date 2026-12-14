@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Card, PageTitle } from "@/components/ui";
 import { getCurrentCustomer } from "@/lib/auth";
 import { getFirebaseWebConfig } from "@/lib/firebaseConfig";
+import { isSmsTestMode } from "@/lib/notify";
 import { PhoneLogin } from "../connexion/PhoneLogin";
 
 // Même parcours que la connexion (le numéro décide s'il s'agit d'un nouveau compte),
@@ -17,7 +18,7 @@ export default async function CustomerSignupPage({ searchParams }: PageProps<"/c
         Inscription
       </PageTitle>
       <Card>
-        <PhoneLogin firebase={getFirebaseWebConfig()} next={nextPath} />
+        <PhoneLogin firebase={isSmsTestMode() ? getFirebaseWebConfig() : null} next={nextPath} />
       </Card>
       <div className="mt-4 space-y-2 text-center text-sm text-slate-600">
         <p>
