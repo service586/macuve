@@ -12,7 +12,7 @@ import { verifyFirebasePhoneToken } from "@/lib/firebaseToken";
 export type CodeState =
   | { step: "phone"; error?: string }
   | { step: "pin"; phone: string; error?: string }
-  | { step: "code"; phone: string; reset?: boolean; testCode?: string; error?: string };
+  | { step: "code"; phone: string; reset?: boolean; isNew?: boolean; testCode?: string; error?: string };
 
 // Au-delà, le code secret est effacé : il faut de nouveau confirmer le numéro par SMS.
 const MAX_PIN_FAILURES = 5;
@@ -22,14 +22,15 @@ const NOT_CUSTOMER = "Ce numéro est déjà utilisé par un compte livreur ou ad
 
 // Contrôle fait avant d'envoyer le SMS : numéro Airtel valide, qui n'appartient pas à un livreur ou à l'administrateur.
 // hasPin : le compte existe déjà avec un code secret, on le demande au lieu d'envoyer un SMS.
-type PhoneCheck = { ok: true; phone: string; hasPin: boolean } | { ok: false; error: string };
+// isNew : aucun compte avec ce numéro, le SMS sert à l'inscription.
+type PhoneCheck = { ok: true; phone: string; hasPin: boolean; isNew: boolean } | { ok: false; error: string };
 async function checkPhone(raw: string): Promise<PhoneCheck> {
   const phone = normalizeGabonPhone(raw);
   if (!phone) return { ok: false, error: "Numéro invalide. Exemple : 077 12 34 56" };
   if (!isAirtelNumber(phone)) return { ok: false, error: NOT_AIRTEL };
   const existing = await db.user.findUnique({ where: { phone } });
   if (existing && existing.role !== "CUSTOMER") return { ok: false, error: NOT_CUSTOMER };
-  return { ok: true, phone, hasPin: Boolean(existing?.pinHash) };
+  return { ok: true, phone, hasPin: Boolean(existing?.pinHash), isNew: !existing };
 }
 
 function safeNext(next: string): string {
@@ -41,6 +42,7 @@ function safeNext(next: string): string {
 async function openCustomerSession(phone: string, next: string, reset = false): Promise<{ error: string }> {
   // Le nom est repris de la dernière commande passée avec ce numéro, s'il y en a une.
   const lastOrder = await db.order.findFirst({ where: { customerPhone: phone }, orderBy: { createdAt: "desc" } });
+  const isNew = !(await db.user.findUnique({ where: { phone }, select: { id: true } }));
   const user = await db.user.upsert({
     where: { phone },
     create: { phone, role: "CUSTOMER", name: lastOrder?.customerName ?? "" },
@@ -49,7 +51,7 @@ async function openCustomerSession(phone: string, next: string, reset = false): 
   if (user.role !== "CUSTOMER") return { error: NOT_CUSTOMER };
   await createSession(user.id);
   const target = safeNext(next);
-  if (!user.name || !user.pinHash) redirect(`/compte/bienvenue?next=${encodeURIComponent(target)}`);
+  if (!user.name || !user.pinHash) redirect(`/compte/bienvenue?next=${encodeURIComponent(target)}${isNew ? "&nouveau=1" : ""}`);
   redirect(target);
 }
 
@@ -127,7 +129,7 @@ export async function customerLogin(prev: CodeState, formData: FormData): Promis
     const checked = await checkPhone(String(formData.get("phone") ?? ""));
     if (!checked.ok) return { step: "phone", error: checked.error };
     if (checked.hasPin) return { step: "pin", phone: checked.phone };
-    return sendCodeState(checked.phone, false);
+    return sendCodeState(checked.phone, false, undefined, checked.isNew);
   }
 
   if (prev.step === "pin" || intent === "resend") {
@@ -140,10 +142,10 @@ export async function customerLogin(prev: CodeState, formData: FormData): Promis
   return { step: "phone", error: failed.error };
 }
 
-async function sendCodeState(phone: string, reset: boolean, notice?: string): Promise<CodeState> {
+async function sendCodeState(phone: string, reset: boolean, notice?: string, isNew = false): Promise<CodeState> {
   const sent = await sendLoginCode(phone);
   if (!sent.ok) return { step: "phone", error: sent.error };
-  return { step: "code", phone, reset, testCode: isSmsTestMode() ? sent.code : undefined, error: notice };
+  return { step: "code", phone, reset, isNew, testCode: isSmsTestMode() ? sent.code : undefined, error: notice };
 }
 
 // Avec Firebase : contrôle du numéro avant que Firebase n'envoie le SMS.
